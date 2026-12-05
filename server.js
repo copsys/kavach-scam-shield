@@ -80,8 +80,8 @@ app.post('/api/analyze', limiter, upload.array('files', maxFiles), async (req, r
       return res.status(400).json({ error: 'Please paste a message or upload a screenshot/recording.' });
     }
 
-    const hints = quickScan(text).hits;
-    const raw = await analyze({ parts: buildUserParts({ text, files, hints }), lang });
+    const { hits: hints, trust } = quickScan(text);
+    const raw = await analyze({ parts: buildUserParts({ text, files, hints, trust }), lang });
     res.json({ lang, ...normalizeResult(raw, text) });
   } catch (err) {
     next(err);

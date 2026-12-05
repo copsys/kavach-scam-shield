@@ -6,15 +6,16 @@ const compiled = SPEC.signals.map((s) => ({ ...s, re: new RegExp(s.pattern, 'iu'
 /** Instant offline scan: which spec signals appear in the text, and an overall risk level. */
 export function quickScan(text, spec = SPEC) {
   const hits = [];
-  if (typeof text !== 'string' || !text.trim()) return { hits, score: 0, level: 'LOW' };
+  const trust = [];
+  if (typeof text !== 'string' || !text.trim()) return { hits, trust, score: 0, level: 'LOW' };
   const signals = spec === SPEC ? compiled : spec.signals.map((s) => ({ ...s, re: new RegExp(s.pattern, 'iu') }));
   for (const s of signals) {
     const m = s.re.exec(text);
-    if (m) hits.push({ id: s.id, category: s.category, tactic: s.tactic || null, weight: s.weight, match: m[0], index: m.index });
+    if (m) (s.weight < 0 ? trust : hits).push({ id: s.id, category: s.category, tactic: s.tactic || null, weight: s.weight, match: m[0], index: m.index });
   }
-  const score = hits.reduce((sum, h) => sum + h.weight, 0);
+  const score = Math.max(0, [...hits, ...trust].reduce((sum, h) => sum + h.weight, 0));
   const level = score >= spec.riskLevels.HIGH ? 'HIGH' : score >= spec.riskLevels.MEDIUM ? 'MEDIUM' : 'LOW';
-  return { hits, score, level };
+  return { hits, trust, score, level };
 }
 
 const str = (v, max = 600) => (typeof v === 'string' ? v.trim().slice(0, max) : '');

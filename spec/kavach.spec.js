@@ -247,6 +247,9 @@ export const SPEC = {
     { id: 'authority', category: 'IMPERSONATION', weight: 1, tactic: 'AUTHORITY', pattern: String.raw`\b(?:cbi|police|cyber ?crime|customs|trai|rbi|income tax|narcotics|fedex|dhl|electricity (?:board|officer|department)|bank manager|customer care|hr)\b|पुलिस|पोलीस|बिजली विभाग` },
     { id: 'greed', category: 'TOO_GOOD_TO_BE_TRUE', weight: 2, tactic: 'GREED', pattern: String.raw`\b(?:lottery|lucky draw|you (?:have )?won|winner|prize|jackpot|cashback|guaranteed (?:returns?|profit)|double your|work from home|part[- ]time job|earn (?:rs\.?|₹)?\s?\d)|लॉटरी|इनाम|बक्षीस` },
     { id: 'secrecy', category: 'OTHER', weight: 3, tactic: 'SECRECY', pattern: String.raw`\b(?:do not|don'?t) tell (?:anyone|family|anybody)|\bkeep (?:it|this) (?:secret|confidential)|kisi ko mat|किसी को मत|कोणालाही सांगू नका` },
+    // Negative weights: signs typical of registered business SMS. They lower the score but can be faked.
+    { id: 'opt_out', category: 'OTHER', weight: -2, pattern: String.raw`\bunsub\w*|\bopt[- ]?out\b|\b(?:reply|sms|send) stop\b` },
+    { id: 'toll_free', category: 'OTHER', weight: -1, pattern: String.raw`\btoll[- ]?free\b|\b1800[\s-]?\d{2,3}[\s-]?\d{3,4}\b` },
   ],
   // Score thresholds for the offline quick check
   riskLevels: { MEDIUM: 3, HIGH: 6 },
@@ -265,6 +268,15 @@ export const SPEC = {
     'AI voice-cloned calls from a "son/daughter/relative" in an accident or police case asking for urgent money.',
     'Fake government scheme or subsidy offers (PM Kisan, free laptop, ration card, pension update), fake scholarship or exam-result links.',
     '"Recovery agents" who promise to get back lost money for a fee (a second scam on victims).',
+  ],
+
+  // Signs of a genuine message, injected into the Gemini prompt to avoid false alarms
+  genuineSigns: [
+    'Sent from a registered DLT sender header (e.g. "VM-HDFCBK", "TM-DHLEXP-S"; the -S/-T/-P/-G suffix means Service/Transactional/Promotional/Government) rather than a 10-digit mobile number. Headers can rarely be misused, so combine this with the other signs.',
+    'Every link points to the brand\'s own registrable domain: judge by the last two labels before the path (kyc.express.india.dhl.com is dhl.com = genuine; dhl.com.kyc-verify.in is kyc-verify.in = fake).',
+    'Unsubscribe / opt-out text ("UNSUB to 53456", short opt-out link) is required by TRAI on commercial SMS and often uses the SMS vendor\'s short domain. It is not a red flag by itself.',
+    'Purely informational: tells you what will happen or how to get help (official 1800 toll-free number, landline), without asking you to pay, share OTP/PIN/card/bank details, install an app, or act within a deadline under threat.',
+    'Matches a real, normal process: courier/customs KYC for an import shipment (DHL, FedEx, Blue Dart do ask importers in India for KYC via their own website), bank OTPs the user requested, delivery updates, bill reminders without threats.',
   ],
 
   // Shown when the AI cannot be reached and the quick check found risk

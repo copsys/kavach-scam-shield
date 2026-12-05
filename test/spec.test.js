@@ -44,6 +44,15 @@ test('quickScan: built-in scam examples are flagged, normal chat is not', () => 
   assert.equal(quickScan('').level, 'LOW');
 });
 
+test('quickScan: genuine business SMS with opt-out and toll-free is not HIGH', () => {
+  const dhl = 'Dear Customer, For KYC of your DHL shipment (AWB 6742595300), you may receive a call from 02262704500 / 02262726200. For queries, call DHL toll free 1800 30 345. UNSUBCRIBE: https://1txt.co/a or SMS DHL UNSUB to 53456 -DHL';
+  const r = quickScan(dhl);
+  assert.notEqual(r.level, 'HIGH');
+  assert.deepEqual(r.trust.map((h) => h.id), ['opt_out', 'toll_free']);
+  assert.ok(r.hits.every((h) => h.weight > 0));
+  assert.notEqual(offlineResult(dhl, 'en')?.verdict, 'SCAM');
+});
+
 test('quickScan: understands Hindi, Marathi and Hinglish cues', () => {
   const ids = (txt) => quickScan(txt).hits.map((h) => h.id);
   assert.ok(ids('आपका खाता आज बंद हो जाएगा, तुरंत KYC करें').includes('urgency'));
@@ -102,6 +111,7 @@ test('gemini schema and prompt are generated from the spec', () => {
     const p = buildSystemInstruction(lang);
     assert.ok(p.includes(SPEC.languages[lang].prompt));
     for (const k of SPEC.knowledge) assert.ok(p.includes(k));
+    for (const k of SPEC.genuineSigns) assert.ok(p.includes(k));
     assert.ok(p.includes(SPEC.helplines.cyberCrime));
   }
   assert.ok(buildSystemInstruction('xx').includes(SPEC.languages[SPEC.defaultLanguage].prompt));
