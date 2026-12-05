@@ -69,6 +69,7 @@
           <input type="file" id="images" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" multiple hidden>
           <input type="file" id="audios" accept="audio/*" multiple hidden>
           <button type="button" class="secondary" id="add-images" data-i18n="addScreens">🖼️ Add screenshots</button>
+          <button type="button" class="secondary" id="paste-image" hidden data-i18n="pasteScreen">📋 Paste screenshot</button>
           <button type="button" class="secondary" id="add-audio" data-i18n="addAudio">🎵 Add recording</button>
           <button type="button" class="secondary" id="record" data-i18n="record">● Record now</button>
         </div>
@@ -100,7 +101,12 @@
           <span class="small" data-i18n="confidence">confidence</span>
         </div>
       </div>
-      <p id="offline-note" class="offline-note small" hidden data-i18n="offlineNote">No internet, so this is an instant check without AI.</p>
+      <div id="offline-note" class="offline-note" hidden role="status">
+        <strong data-i18n="offlineTitle">⚠️ Quick check only – not the full AI check</strong>
+        <p id="offline-reason" class="small"></p>
+        <p class="small" data-i18n="offlineWarn"></p>
+        <button type="button" id="full-check" class="secondary" data-i18n="fullCheck">🔄 Run full check</button>
+      </div>
       <p id="summary" class="summary"></p>
       <button type="button" id="speak" class="secondary speak" data-i18n="listen">🔊 Listen</button>
 

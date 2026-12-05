@@ -178,6 +178,25 @@ document.addEventListener('paste', (e) => {
   addFiles(images);
 });
 
+if (navigator.clipboard?.read) {
+  $('#paste-image').hidden = false;
+  $('#paste-image').addEventListener('click', async () => {
+    $('#error').hidden = true;
+    try {
+      const stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
+      const images = [];
+      for (const item of await navigator.clipboard.read()) {
+        const type = item.types.find((ty) => ty.startsWith('image/'));
+        if (type) images.push(new File([await item.getType(type)], `pasted-${stamp}-${images.length + 1}.${type.split('/')[1]}`, { type }));
+      }
+      if (!images.length) throw new Error('no image');
+      addFiles(images);
+    } catch {
+      showError(t('pasteImageFail'));
+    }
+  });
+}
+
 // ---------- Recording ----------
 $('#record').addEventListener('click', async () => {
   const btn = $('#record');
@@ -238,16 +257,23 @@ $('#form').addEventListener('submit', async (e) => {
   try {
     const res = await fetch('/api/analyze', { method: 'POST', body: fd });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 429 || res.status === 503) throw new Error(t('errBusy'));
+    if (res.status === 429 || res.status === 503) throw Object.assign(new Error(t('errBusy')), { busy: true });
     if (!res.ok) throw new Error(data.error || t('errNetwork'));
     renderResult(data);
   } catch (err) {
-    const offline = err instanceof TypeError ? offlineResult(text, state.lang) : null;
+    const network = err instanceof TypeError;
+    const offline = network || err.busy ? offlineResult(text, state.lang) : null;
+    state.offlineReason = network ? 'offlineNet' : 'offlineBusy';
     if (offline) renderResult(offline);
-    else showError(err instanceof TypeError ? t('errNetwork') : err.message);
+    else showError(network ? t('errNetwork') : err.message);
   } finally {
     setLoading(false);
   }
+});
+
+$('#full-check').addEventListener('click', () => $('#form').requestSubmit());
+window.addEventListener('online', () => {
+  if (state.result?.offline && !$('#submit').disabled) $('#form').requestSubmit();
 });
 
 // ---------- Result ----------
@@ -277,6 +303,10 @@ function renderResult(r) {
   $('#summary').textContent = r.summary || '';
   $('#summary').hidden = !r.summary;
   $('#offline-note').hidden = !r.offline;
+  if (r.offline) {
+    const files = state.checkedFiles ? ` ${t('offlineFiles', { n: state.checkedFiles })}` : '';
+    $('#offline-reason').textContent = t(state.offlineReason || 'offlineNet') + files;
+  }
 
   const flags = r.red_flags || [];
   $('#flags').replaceChildren(...flags.map((f) => {
