@@ -1,6 +1,6 @@
 # Kavach: AI Scam Shield for Every Indian — Project Brief
 
-**Hackathon:** Build with Gemini: Pune Metro Edition (Kaggle)
+**Hackathon:** Build with Gemini: Pune Metro Edition
 **Track:** Main Track
 **Theme:** Civic and Community Tools (citizen services, accessibility, local languages)
 **Status:** In progress

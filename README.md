@@ -1,6 +1,6 @@
 # Kavach: AI Scam Shield for Every Indian
 
-> **Status: in progress.** Entry for the Kaggle *Build with Gemini: Pune Metro Edition* hackathon. The code, live demo and video will be added here as they are built.
+> **Live demo:** [https://kavach-162233544906.asia-south1.run.app/](https://kavach-162233544906.asia-south1.run.app/) — Entry for the *Build with Gemini: Pune Metro Edition* hackathon.
 
 Check any suspicious message, screenshot or call with Gemini. Kavach gives a clear verdict and next steps in Marathi, Hindi or English.
 
