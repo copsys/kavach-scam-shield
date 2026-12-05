@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kavach – AI Scam Shield</title>
+  <meta name="description" content="Check any suspicious message, screenshot or call with Gemini. Get a clear verdict and next steps in Marathi, Hindi or English.">
+  <meta name="theme-color" content="#0b3d91">
+  <meta name="google" content="notranslate">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <img src="icon.svg" alt="" class="logo" width="56" height="64">
+      <div>
+        <h1>Kavach <span class="brand-sub" data-i18n="brand">कवच</span></h1>
+        <p data-i18n="tagline">AI Scam Shield for Every Indian</p>
+      </div>
+      <div class="hero-tools">
+        <div class="lang" role="radiogroup" aria-label="Language">
+          <button type="button" data-lang="mr" role="radio" aria-checked="false">मराठी</button>
+          <button type="button" data-lang="hi" role="radio" aria-checked="false">हिन्दी</button>
+          <button type="button" data-lang="en" role="radio" aria-checked="true">English</button>
+        </div>
+        <button type="button" id="text-size" class="text-size" aria-pressed="false" data-i18n-aria="textSize" aria-label="Bigger text">A<span aria-hidden="true">+</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <details id="urgent" class="card urgent">
+      <summary data-i18n="urgentTitle">Already paid, shared OTP or installed an app? Get urgent help</summary>
+      <p data-i18n="urgentHint">Act within the first hour (the "golden hour") – money can often still be stopped.</p>
+      <a href="tel:1930" class="urgent-call">📞 <span data-i18n="callNow">Call 1930 now</span></a>
+      <ol class="steps">
+        <li data-i18n="u1">Call your bank's official helpline (number on your card or passbook) and ask them to block your account, card and UPI.</li>
+        <li data-i18n="u2">Write down the transaction ID (UTR), amount, time, and the scammer's number or UPI ID.</li>
+        <li data-i18n="u3">Do not delete messages, call logs or screenshots – they are evidence.</li>
+        <li data-i18n="u4">If they made you install an app (AnyDesk, an APK), uninstall it and change your UPI PIN and passwords.</li>
+        <li data-i18n="u5">Never pay anyone who promises to "recover" your money – that is a second scam.</li>
+      </ol>
+      <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="help-link" data-i18n="reportOnline">Report at cybercrime.gov.in ↗</a>
+    </details>
+
+    <section class="card" id="composer" aria-labelledby="check-title">
+      <h2 id="check-title" data-i18n="checkTitle">Check a suspicious message</h2>
+      <p class="muted" data-i18n="checkHint">Got an SMS, WhatsApp message, UPI request or call that feels wrong? Check it here before you act.</p>
+
+      <form id="form" novalidate>
+        <label for="text" class="field-label" data-i18n="textLabel">1. Paste the message (or describe what happened)</label>
+        <button type="button" id="paste" class="secondary paste" hidden data-i18n="pasteBtn">📋 Paste copied message</button>
+        <textarea id="text" rows="5" maxlength="8000" data-i18n-placeholder="textPh"
+          placeholder="Paste the message here, e.g. 'Dear customer, your SBI account will be blocked today. Update KYC: http://...'"></textarea>
+        <div id="quick-signs" class="quick-signs" hidden aria-live="polite">
+          <span class="small" data-i18n="quickSigns">⚡ Instant warning signs (works offline):</span>
+          <span id="quick-signs-list"></span>
+        </div>
+        <div class="examples">
+          <span class="muted" data-i18n="tryExample">Try an example:</span>
+          <span id="examples-list" class="examples-list"></span>
+        </div>
+
+        <p class="field-label" data-i18n="addProof">2. Add proof (optional) – as many screenshots and recordings as you have</p>
+        <div class="add-proof" id="drop">
+          <input type="file" id="images" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" multiple hidden>
+          <input type="file" id="audios" accept="audio/*" multiple hidden>
+          <button type="button" class="secondary" id="add-images" data-i18n="addScreens">🖼️ Add screenshots</button>
+          <button type="button" class="secondary" id="add-audio" data-i18n="addAudio">🎵 Add recording</button>
+          <button type="button" class="secondary" id="record" data-i18n="record">● Record now</button>
+        </div>
+        <span id="record-status" class="muted small" aria-live="polite"></span>
+        <ul id="evidence" class="evidence" aria-live="polite"></ul>
+        <p id="evidence-meta" class="small muted" hidden></p>
+
+        <button type="submit" id="submit" class="primary" data-i18n="checkBtn">Check now</button>
+        <p class="privacy small muted" data-i18n="privacy">Your content is sent securely for analysis and is not stored by Kavach.</p>
+      </form>
+    </section>
+
+    <section id="loading" class="card center" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p data-i18n="loading">Kavach is checking… this takes a few seconds.</p>
+    </section>
+
+    <section id="error" class="card error" hidden role="alert"></section>
+
+    <section id="result" class="card" hidden aria-live="polite" tabindex="-1">
+      <div id="verdict" class="verdict">
+        <div class="verdict-icon" id="verdict-icon" aria-hidden="true"></div>
+        <div>
+          <div class="verdict-label" id="verdict-label"></div>
+          <div class="verdict-type" id="verdict-type"></div>
+        </div>
+        <div class="confidence">
+          <span id="confidence-num"></span>
+          <span class="small" data-i18n="confidence">confidence</span>
+        </div>
+      </div>
+      <p id="offline-note" class="offline-note small" hidden data-i18n="offlineNote">No internet, so this is an instant check without AI.</p>
+      <p id="summary" class="summary"></p>
+      <button type="button" id="speak" class="secondary speak" data-i18n="listen">🔊 Listen</button>
+
+      <div id="xray-wrap" hidden>
+        <h3 data-i18n="xrayTitle">🔍 Scam X-ray – risky parts highlighted</h3>
+        <p id="xray" class="xray"></p>
+      </div>
+
+      <div id="tactics-wrap" hidden>
+        <h3 data-i18n="tacticsTitle">🧠 Tricks used on you</h3>
+        <ul id="tactics" class="tactics"></ul>
+      </div>
+
+      <div id="flags-wrap">
+        <h3 data-i18n="redFlags">Red flags found</h3>
+        <ul id="flags" class="flags"></ul>
+      </div>
+
+      <h3 data-i18n="nextSteps">What to do next</h3>
+      <ol id="steps" class="steps"></ol>
+
+      <div class="help-box">
+        <a href="tel:1930" class="help-call">📞 <strong>1930</strong> <span data-i18n="helpline">National Cyber Crime Helpline</span></a>
+        <button type="button" id="lost-money" class="link-btn" data-i18n="lostMoney">Already paid? See urgent steps</button>
+      </div>
+
+      <section id="report" class="report" hidden aria-labelledby="report-title">
+        <h3 id="report-title" data-i18n="reportTitle">📝 Report this scam – your complaint is ready</h3>
+        <p class="small muted" data-i18n="reportHint">We filled in the details found in your proof. Check them, add what is missing, then tap where to report.</p>
+
+        <fieldset class="lost-q">
+          <legend data-i18n="lostQ">Did you lose money?</legend>
+          <label><input type="radio" name="lost" value="no" checked> <span data-i18n="no">No</span></label>
+          <label><input type="radio" name="lost" value="yes"> <span data-i18n="yes">Yes</span></label>
+        </fieldset>
+
+        <div class="report-grid">
+          <label class="loss" hidden><span data-i18n="amountLost">Amount lost (₹)</span><input type="text" inputmode="decimal" id="r-amount" maxlength="20"></label>
+          <label class="loss" hidden><span data-i18n="utr">Transaction ID / UTR</span><input type="text" id="r-utr" maxlength="40"></label>
+          <label class="loss" hidden><span data-i18n="paidAt">Date &amp; time of payment</span><input type="datetime-local" id="r-paid"></label>
+          <label><span data-i18n="incidentAt">Date &amp; time of the message / call</span><input type="datetime-local" id="r-when"></label>
+          <label><span data-i18n="platform">Where did it come from?</span><select id="r-platform"></select></label>
+          <label><span data-i18n="yourName">Your name</span><input type="text" id="r-name" maxlength="80" autocomplete="name"></label>
+          <label><span data-i18n="yourMobile">Your mobile number</span><input type="tel" id="r-mobile" maxlength="15" autocomplete="tel"></label>
+        </div>
+
+        <h4 data-i18n="foundIds">Details found in your proof</h4>
+        <ul id="incident-ids" class="incident-ids"></ul>
+
+        <label for="complaint" class="field-label" data-i18n="complaintLabel">Your complaint (you can edit it)</label>
+        <p class="small muted" data-i18n="complaintNote">Written in English, as accepted by the cybercrime portal and banks.</p>
+        <textarea id="complaint" rows="12" spellcheck="false"></textarea>
+        <div class="report-actions">
+          <button type="button" id="copy-complaint" class="secondary" data-i18n="copyBtn">📋 Copy complaint</button>
+          <button type="button" id="save-complaint" class="secondary" data-i18n="saveBtn">⬇️ Save as file</button>
+        </div>
+        <p id="report-toast" class="toast small" hidden role="status"></p>
+
+        <h4 data-i18n="reportWhere">Where to report – in this order</h4>
+        <ol id="channels" class="channels"></ol>
+      </section>
+
+      <div class="share-box">
+        <p class="small muted" data-i18n="shareHint">Help others stay safe – warn your family and groups. Only the result is shared, not your message.</p>
+        <button type="button" id="share" class="share" data-i18n="shareBtn">Warn family on WhatsApp</button>
+      </div>
+
+      <button type="button" id="again" class="secondary" data-i18n="again">Check another message</button>
+    </section>
+
+    <section id="quiz" class="card quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title" data-i18n="quizTitle">🎯 Spot the scam – 1-minute practice</h2>
+      <p class="muted" data-i18n="quizHint">Read the message. Safe or scam?</p>
+      <p id="quiz-msg" class="bubble"></p>
+      <div class="quiz-actions">
+        <button type="button" class="secondary" data-answer="SAFE" data-i18n="quizSafe">✅ Safe</button>
+        <button type="button" class="secondary danger" data-answer="SCAM" data-i18n="quizScam">🚫 Scam</button>
+      </div>
+      <div id="quiz-feedback" class="quiz-feedback" hidden aria-live="polite"></div>
+      <div class="quiz-foot">
+        <span id="quiz-score" class="small muted"></span>
+        <button type="button" id="quiz-next" class="secondary" hidden data-i18n="quizNext">Next message ›</button>
+      </div>
+    </section>
+
+    <section class="card tips">
+      <h2 data-i18n="tipsTitle">Remember</h2>
+      <ul>
+        <li data-i18n="tip1">Police, CBI or courts never "arrest" anyone on a video call or ask for money.</li>
+        <li data-i18n="tip2">You never need to enter your UPI PIN to receive money.</li>
+        <li data-i18n="tip3">Banks never ask for OTP, PIN or KYC updates through SMS links.</li>
+        <li data-i18n="tip4">Lost money? Call 1930 within the first hour – the "golden hour".</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="muted small">
+    <span data-i18n="footer">Kavach is an AI assistant and can make mistakes. When in doubt, don't pay and call 1930.</span>
+    · Powered by Gemini
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

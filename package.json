@@ -1,0 +1,22 @@
+{
+  "name": "kavach-scam-shield",
+  "version": "1.0.0",
+  "description": "Kavach: AI Scam Shield for Every Indian, powered by Gemini",
+  "main": "server.js",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "multer": "^2.0.0"
+  }
+}
